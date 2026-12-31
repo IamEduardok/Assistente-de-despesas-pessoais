@@ -10,6 +10,7 @@ __pycache__/
 *.csv
 *.pdf
 *.log
+.pytest_cache/
 backups/
 entrada/
 dados/
