@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { money, parseCents, totals } from './money.js'
+import { DataTools, Imports, Reports, Trail } from './features.jsx'
 import './style.css'
 
 const dateLabel = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'full' })
@@ -67,7 +68,8 @@ function EntryForm({ entry, onSave, close }) {
     }
   }
 
-  return <dialog open className="entry-dialog">
+  return <dialog ref={node => { if (node && !node.open) node.showModal() }}
+    onCancel={event => { event.preventDefault(); if (!busy) close() }} className="entry-dialog">
     <form onSubmit={submit}>
       <h2>{entry.id ? 'Editar lançamento' : 'Novo lançamento'}</h2>
       <label>Data<input name="day" type="date" required defaultValue={entry.day} /></label>
@@ -89,16 +91,24 @@ function App() {
   const [loaded, setLoaded] = useState({ month: '', entries: [] })
   const [revision, reload] = useState(0)
   const [error, setError] = useState('')
-  const [view, setView] = useState('calendar')
+  const [view, setView] = useState('overview')
   const [edit, setEdit] = useState(null)
+  const [options, setOptions] = useState({ month: '', budgets: {}, subscriptions: [] })
   const month = selected.slice(0, 7)
   const entries = loaded.month === month ? loaded.entries : []
   const dayEntries = entries.filter(entry => entry.day === selected)
+  const monthOptions = options.month === month ? options : { budgets: {}, subscriptions: [] }
+  const refresh = () => reload(value => value + 1)
 
   useEffect(() => {
     let active = true
-    api('entries?month=' + month)
-      .then(entries => { if (active) { setLoaded({ month, entries }); setError('') } })
+    Promise.all([api('entries?month=' + month), api('month?month=' + month)])
+      .then(([entries, options]) => {
+        if (!active) return
+        setLoaded({ month, entries })
+        setOptions({ month, ...options })
+        setError('')
+      })
       .catch(issue => { if (active) setError(issue.message) })
     return () => { active = false }
   }, [month, revision])
@@ -126,8 +136,8 @@ function App() {
 
   return <>
     <header className="bar"><strong>Pulso</strong><nav aria-label="Navegação principal">
-      <button aria-pressed={view === 'overview'} onClick={() => setView('overview')}>Painel</button>
-      <button aria-pressed={view === 'calendar'} onClick={() => setView('calendar')}>Calendário</button>
+      {Object.entries({ overview: 'Painel', calendar: 'Calendário', trail: 'Minha trilha', import: 'Importar', data: 'Meus dados' })
+        .map(([key, title]) => <button key={key} aria-pressed={view === key} onClick={() => setView(key)}>{title}</button>)}
     </nav><button className="primary" onClick={() => setEdit({ day: selected })}>+ Novo lançamento</button></header>
     <main>
       {error && <p role="alert">{error}</p>}
@@ -148,7 +158,11 @@ function App() {
           <Summary entries={dayEntries} />
           <button className="primary" onClick={() => setEdit({ day: selected })}>+ Lançar neste dia</button>
         </aside>
-      </div> : <section><h2>Resumo do mês</h2><Summary entries={entries} /></section>}
+      </div> : null}
+      {view === 'overview' && <Reports {...{ entries, month, api, refresh }} options={monthOptions} />}
+      {view === 'trail' && <Trail {...{ entries, month, api, refresh }} target={monthOptions.budgets['@meta']} />}
+      {view === 'import' && <Imports {...{ api, refresh }} />}
+      {view === 'data' && <DataTools {...{ api, refresh }} />}
     </main>
     {edit && <EntryForm entry={edit} onSave={save} close={() => setEdit(null)} />}
   </>
