@@ -119,6 +119,11 @@ function App() {
     select(dateKey(first))
   }
 
+  function openDay(day) {
+    select(day)
+    setView('calendar')
+  }
+
   async function save(id, entry) {
     await api(id ? 'entries/' + id : 'entries', id ? 'PUT' : 'POST', entry)
     setEdit(null)
@@ -159,7 +164,7 @@ function App() {
           <button className="primary" onClick={() => setEdit({ day: selected })}>+ Lançar neste dia</button>
         </aside>
       </div> : null}
-      {view === 'overview' && <Reports {...{ entries, month, api, refresh }} options={monthOptions} openView={setView} />}
+      {view === 'overview' && <Reports {...{ entries, month, api, refresh, openDay }} options={monthOptions} openView={setView} />}
       {view === 'trail' && <Trail {...{ entries, month, api, refresh }} target={monthOptions.budgets['@meta']} />}
       {view === 'import' && <Imports {...{ api, refresh }} />}
       {view === 'data' && <DataTools {...{ api, refresh }} />}

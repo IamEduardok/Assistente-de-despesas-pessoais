@@ -42,11 +42,24 @@ dd { margin: 0; font: 1rem Consolas, monospace; }
 a { color: var(--copper); }
 nav { flex-wrap: wrap; }
 .report { display: grid; grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr); gap: 2rem; }
-.chart strong { font-size: clamp(2rem, 5vw, 4.5rem); }
-.chart-bars { height: 270px; display: flex; align-items: flex-end; margin: 1.5rem 0 .5rem; border-bottom: 1px solid var(--line); background: repeating-linear-gradient(to top, transparent 0 calc(25% - 1px), var(--line) calc(25% - 1px) 25%); }
-.chart-bars div { flex: 1; background: repeating-linear-gradient(90deg, #685043 0 1px, #382d27 1px 4px); border-top: 2px solid var(--copper); }
-.chart-bars div[style="height: 0%;"] { border: 0; }
-.axis { display: flex; justify-content: space-between; }
+.chart-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.chart-heading h2 { margin: 0 0 .35rem; font-size: 1rem; color: #c0b9ae; font-weight: 500; }
+.chart-heading strong { font-size: clamp(2rem, 5vw, 4.1rem); line-height: 1; }
+.chart-modes { display: flex; gap: .3rem; }
+.chart-modes button[aria-pressed=true] { border-color: var(--copper); color: var(--copper); }
+.spending-chart svg { width: 100%; display: block; margin-top: 1rem; overflow: visible; }
+.spending-chart svg text { fill: #c0b9ae; font: 13px Consolas, monospace; }
+.chart-grid { stroke: var(--line); }
+.chart-line { fill: none; stroke: var(--copper); stroke-width: 2.5; stroke-linejoin: round; }
+.chart-guide { stroke: var(--copper); stroke-dasharray: 3 4; opacity: .75; }
+.chart-point { fill: var(--copper); stroke: #201f1d; stroke-width: 1.5; }
+.chart-point-active { stroke: #f7f1e6; stroke-width: 2; }
+.chart-hit { fill: transparent; cursor: pointer; }
+.chart-readout { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .7rem 1.2rem; }
+.chart-readout p { margin: 0; }
+.chart-readout span { color: #c0b9ae; }
+.chart-readout label { display: flex; align-items: center; gap: .5rem; }
+.chart-readout input { width: 6rem; accent-color: var(--copper); }
 .overview-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 1.25rem; margin-top: 2rem; border-top: 1px solid var(--line); }
 .overview-details h3 { color: #c0b9ae; font-size: 1rem; font-weight: 500; }
 .overview-details b { font-size: 1.4rem; }
@@ -67,5 +80,6 @@ nav { flex-wrap: wrap; }
 @media print {
   :root { color-scheme: light; background: white; color: black; }
   .bar, .tools, .settings, .month button { display: none; }
-  .chart-bars { print-color-adjust: exact; }
+  .chart-modes, .chart-readout label, .chart-readout button { display: none; }
+  .spending-chart svg { print-color-adjust: exact; }
 }

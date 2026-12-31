@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { money, parseCents, totals } from './money.js'
 import mountain from './mountain.webp'
 import route from './trail.json'
+import { SpendingChart } from './SpendingChart.jsx'
 
-export function Reports({ entries, month, options, api, refresh, openView }) {
+export function Reports({ entries, month, options, api, refresh, openView, openDay }) {
   const [error, setError] = useState('')
   const spendingByCategory = new Map()
   for (const entry of entries) {
@@ -25,26 +26,9 @@ export function Reports({ entries, month, options, api, refresh, openView }) {
   const { income, expenses, balance } = totals(entries)
   const target = options.budgets['@meta']
   const progress = target ? Math.max(0, Math.min(100, Math.floor(balance / target * 100))) : 0
-  const chartDays = new Date(Number(month.slice(0, 4)), Number(month.slice(5)), 0).getDate()
-  const daily = Array(chartDays).fill(0)
-  for (const entry of entries) {
-    if (entry.cents >= 0) continue
-    const dayIndex = Number(entry.day.slice(8)) - 1
-    daily[dayIndex] -= entry.cents
-  }
-  let cumulative = 0
-  const steps = daily.map(value => {
-    cumulative += value
-    return cumulative
-  })
   return <section className="report">
-    <div className="chart">
-      <p>Despesas acumuladas</p><strong>{money(expenses)}</strong>
-      <div className="chart-bars" aria-label="Despesas acumuladas por dia">
-        {steps.map((value, i) => <div key={i} title={'Dia ' + (i + 1) + ' · ' + money(value)}
-          style={{ height: (expenses ? value / expenses * 100 : 0) + '%' }} />)}
-      </div>
-      <div className="axis"><span>Dia 1</span><span>Dia {chartDays}</span></div>
+    <div>
+      <SpendingChart key={month} {...{ entries, month }} onDay={openDay} />
       <div className="overview-details">
         <div><h3>Saldo do mês</h3><b>{money(balance)}</b><p>Receitas de {money(income)}</p></div>
         <div><h3>Minha trilha</h3><b>{target ? progress + '%' : 'Meta em aberto'}</b>
