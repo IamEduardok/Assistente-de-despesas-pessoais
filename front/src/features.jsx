@@ -3,7 +3,7 @@ import { money, parseCents, totals } from './money.js'
 import mountain from './mountain.webp'
 import route from './trail.json'
 
-export function Reports({ entries, month, options, api, refresh }) {
+export function Reports({ entries, month, options, api, refresh, openView }) {
   const [error, setError] = useState('')
   const spendingByCategory = new Map()
   for (const entry of entries) {
@@ -23,6 +23,8 @@ export function Reports({ entries, month, options, api, refresh }) {
     } catch (issue) { setError(issue.message) }
   }
   const { income, expenses, balance } = totals(entries)
+  const target = options.budgets['@meta']
+  const progress = target ? Math.max(0, Math.min(100, Math.floor(balance / target * 100))) : 0
   const chartDays = new Date(Number(month.slice(0, 4)), Number(month.slice(5)), 0).getDate()
   const daily = Array(chartDays).fill(0)
   for (const entry of entries) {
@@ -43,7 +45,16 @@ export function Reports({ entries, month, options, api, refresh }) {
           style={{ height: (expenses ? value / expenses * 100 : 0) + '%' }} />)}
       </div>
       <div className="axis"><span>Dia 1</span><span>Dia {chartDays}</span></div>
-      <p>Receitas {money(income)} · Saldo {money(balance)}</p>
+      <div className="overview-details">
+        <div><h3>Saldo do mês</h3><b>{money(balance)}</b><p>Receitas de {money(income)}</p></div>
+        <div><h3>Minha trilha</h3><b>{target ? progress + '%' : 'Meta em aberto'}</b>
+          <p><button onClick={() => openView('trail')}>{target ? 'Ver trilha' : 'Definir meta'}</button></p></div>
+        <div><h3>Assinaturas</h3>
+          {options.subscriptions.length
+            ? options.subscriptions.map(entry => <p key={entry.id}>{entry.description} · {money(-entry.cents)}</p>)
+            : <p className="muted">Nenhuma cobrança recorrente detectada.</p>}
+        </div>
+      </div>
     </div>
     <div>
       <h2>Gastos por categoria</h2>
@@ -64,8 +75,6 @@ export function Reports({ entries, month, options, api, refresh }) {
         <button>Salvar limite</button>
       </form>
       {error && <p role="alert">{error}</p>}
-      <h3>Possíveis assinaturas</h3>
-      {options.subscriptions.length ? options.subscriptions.map(entry => <p key={entry.id}>{entry.description} · {money(-entry.cents)}</p>) : <p className="muted">Nenhuma cobrança com mesmo nome e valor no mês anterior.</p>}
     </div>
     <footer className="tools"><a href={'/api/export.csv?month=' + month}>Exportar CSV</a>
       <button onClick={() => window.print()}>Imprimir / salvar PDF</button></footer>
@@ -160,16 +169,17 @@ export function Imports({ api, refresh }) {
         catch { content = new TextDecoder('windows-1252').decode(bytes) }
         await inspect(content)
       }} />
-    {inbox.enabled && <section>
+    <section>
       <h3>Pasta monitorada</h3>
-      {inbox.files.length ? <ul>{inbox.files.map(name => <li key={name}>
+      {!inbox.enabled ? <p className="muted">Pasta desativada. Defina PULSO_INBOX ao iniciar o servidor para autorizar uma pasta.</p>
+        : inbox.files.length ? <ul>{inbox.files.map(name => <li key={name}>
         <button disabled={busy} onClick={async () => {
           setBusy(true)
           try { await inspect((await api('inbox/file?name=' + encodeURIComponent(name))).content) }
           catch (issue) { setPreview(null); setMessage(issue.message); setBusy(false) }
         }}>{name}</button>
       </li>)}</ul> : <p className="muted">Nenhum CSV na pasta autorizada.</p>}
-    </section>}
+    </section>
     {preview && <>
       <ul className="entries">{preview.rows.map((row, i) => <li key={i}>
         <strong>{row.description}</strong><span>{money(row.cents)}</span>

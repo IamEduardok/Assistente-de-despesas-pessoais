@@ -159,7 +159,7 @@ function App() {
           <button className="primary" onClick={() => setEdit({ day: selected })}>+ Lançar neste dia</button>
         </aside>
       </div> : null}
-      {view === 'overview' && <Reports {...{ entries, month, api, refresh }} options={monthOptions} />}
+      {view === 'overview' && <Reports {...{ entries, month, api, refresh }} options={monthOptions} openView={setView} />}
       {view === 'trail' && <Trail {...{ entries, month, api, refresh }} target={monthOptions.budgets['@meta']} />}
       {view === 'import' && <Imports {...{ api, refresh }} />}
       {view === 'data' && <DataTools {...{ api, refresh }} />}

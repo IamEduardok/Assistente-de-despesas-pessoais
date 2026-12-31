@@ -47,6 +47,9 @@ nav { flex-wrap: wrap; }
 .chart-bars div { flex: 1; background: repeating-linear-gradient(90deg, #685043 0 1px, #382d27 1px 4px); border-top: 2px solid var(--copper); }
 .chart-bars div[style="height: 0%;"] { border: 0; }
 .axis { display: flex; justify-content: space-between; }
+.overview-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 1.25rem; margin-top: 2rem; border-top: 1px solid var(--line); }
+.overview-details h3 { color: #c0b9ae; font-size: 1rem; font-weight: 500; }
+.overview-details b { font-size: 1.4rem; }
 .category { display: grid; grid-template-columns: 1fr auto; gap: .5rem; margin-block: 1rem; }
 .category progress { width: 100%; grid-column: 1 / -1; accent-color: var(--copper); }
 .category p { margin: 0; grid-column: 1 / -1; }
